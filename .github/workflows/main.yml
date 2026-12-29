@@ -1,0 +1,33 @@
+name: Mirror MIUI 14 LIME to GitHub Artifact
+
+on:
+  workflow_dispatch:
+    inputs:
+      iso_url:
+        description: 'URL Download'
+        required: true
+        default: 'https://cdnorg.d.miui.com/V14.0.2.0.SJQCNXM/miui_LIME_V14.0.2.0.SJQCNXM_e71d631a73_12.0.zip'
+        
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Clean disk runner
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc
+          df -h
+
+      - name: Install aria2 & Download ISO
+        env:
+          ISO_URL: ${{ github.event.inputs.iso_url }}
+        run: |
+          sudo apt-get update && sudo apt-get install -y aria2
+          aria2c -x 8 -s 8 -k 1M -U "Wget/1.21" --max-tries=5 --retry-wait=5 -o "miui_LIME_V14.0.2.0.SJQCNXM_e71d631a73_12.0.zip" "$ISO_URL"
+          ls -lh *.iso
+
+      - name: Upload ISO without ZIP
+        uses: actions/upload-artifact@v7
+        with:
+          path: miui_LIME_V14.0.2.0.SJQCNXM_e71d631a73_12.0.zip
+          archive: true
+          retention-days: 90
